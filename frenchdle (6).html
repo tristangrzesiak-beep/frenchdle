@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FRENCHDLE - Le Mot Quotidien</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Courier New', monospace;
+            background: linear-gradient(to right, #002654 0%, #002654 33.33%, #FFFFFF 33.33%, #FFFFFF 66.66%, #ED2939 66.66%, #ED2939 100%);
+            color: #2c3e50;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 3px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                repeating-linear-gradient(
+                    45deg,
+                    transparent,
+                    transparent 10px,
+                    rgba(255, 255, 255, 0.03) 10px,
+                    rgba(255, 255, 255, 0.03) 20px
+                );
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            max-width: 460px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 8px;
+            padding: 8px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            position: relative;
+            z-index: 1;
+            border: 2px solid #002654;
+            max-height: 99vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 4px;
+            padding: 4px;
+            border-bottom: 2px solid #ED2939;
+            position: relative;
+        }
+
+        .baguettes {
+            position: absolute;
+            font-size: 1em;
+            opacity: 0.3;
+        }
+
+        .baguette-left {
+            left: 2px;
+            top: 2px;
+            transform: rotate(-20deg);
+        }
+
+        .baguette-right {
+            right: 2px;
+            top: 2px;
+            transform: rotate(20deg);
+        }
+
+        h1 {
+            font-size: 1.5em;
+            background: linear-gradient(135deg, #002654 0%, #ED2939 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: bold;
+            letter-spacing: 2px;
+            margin-bottom: 2px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .subtitle {
+            font-size: 0.7em;
+            color: #002654;
+            font-style: italic;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+        }
+
+        .timer-box {
+            background: #f8f9fa;
+            padding: 4px;
+            border-radius: 4px;
+            margin: 3px 0;
+            border: 1px solid #002654;
+            text-align: center;
+        }
+
+        .timer-box h3 {
+            color: #002654;
+            margin-bottom: 2px;
+            font-size: 0.7em;
+        }
+
+        .countdown {
+            font-size: 0.9em;
+            color: #ED2939;
+            font-weight: bold;
+            font-family: 'Courier New', monospace;
+        }
+
+        .game-board {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            margin-bottom: 5px;
+            flex-shrink: 0;
+        }
+
+        .row {
+            display: flex;
+            gap: 2px;
+            justify-content: center;
+        }
+
+        .tile {
+            width: 42px;
+            height: 42px;
+            border: 2px solid #002654;
+            background: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3em;
+            font-weight: bold;
+            text-transform: uppercase;
+            color: #002654;
+            transition: all 0.3s ease;
+            border-radius: 3px;
+        }
+
+        .tile.filled {
+            border-color: #ED2939;
+            background: #fff5f5;
+            animation: pop 0.1s ease;
+        }
+
+        @keyframes pop {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .tile.correct {
+            background: #ED2939;
+            border-color: #ED2939;
+            color: #ffffff;
+            box-shadow: 0 4px 8px rgba(237, 41, 57, 0.3);
+        }
+
+        .tile.present {
+            background: #002654;
+            border-color: #002654;
+            color: #ffffff;
+            box-shadow: 0 4px 8px rgba(0, 38, 84, 0.3);
+        }
+
+        .tile.absent {
+            background: #e0e0e0;
+            border-color: #999;
+            color: #666;
+            opacity: 0.7;
+        }
+
+        .tile.reveal {
+            animation: flip 0.5s ease;
+        }
+
+        @keyframes flip {
+            0% { transform: rotateX(0); }
+            50% { transform: rotateX(90deg); }
+            100% { transform: rotateX(0); }
+        }
+
+        .keyboard {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            margin-top: 5px;
+            flex-shrink: 0;
+        }
+
+        .keyboard-row {
+            display: flex;
+            gap: 2px;
+            justify-content: center;
+        }
+
+        .key {
+            min-width: 26px;
+            height: 34px;
+            border: 1px solid #002654;
+            background: #ffffff;
+            color: #002654;
+            border-radius: 3px;
+            font-size: 0.7em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            padding: 0 5px;
+            text-transform: uppercase;
+        }
+
+        .key:hover {
+            background: #f0f0f0;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 38, 84, 0.2);
+        }
+
+        .key:active {
+            transform: translateY(0);
+        }
+
+        .key.wide {
+            min-width: 42px;
+            font-size: 0.6em;
+        }
+
+        .key.correct {
+            background: #ED2939;
+            border-color: #ED2939;
+            color: #ffffff;
+        }
+
+        .key.present {
+            background: #002654;
+            border-color: #002654;
+            color: #ffffff;
+        }
+
+        .key.absent {
+            background: #e0e0e0;
+            border-color: #999;
+            color: #666;
+            opacity: 0.6;
+        }
+
+        .message {
+            text-align: center;
+            padding: 4px;
+            margin: 3px 0;
+            border-radius: 4px;
+            background: #f8f9fa;
+            border: 1px solid #002654;
+            font-size: 0.75em;
+            min-height: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #002654;
+            font-weight: 500;
+        }
+
+        .message.show {
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .message.win {
+            background: #d4edda;
+            border-color: #002654;
+            color: #155724;
+        }
+
+        .message.lose {
+            background: #f8d7da;
+            border-color: #ED2939;
+            color: #721c24;
+        }
+
+        .message.locked {
+            background: #fff3cd;
+            border-color: #ffc107;
+            color: #856404;
+        }
+
+        .stats {
+            text-align: center;
+            margin-top: 4px;
+            padding: 5px;
+            background: #f8f9fa;
+            border: 1px solid #002654;
+            border-radius: 4px;
+            flex-shrink: 0;
+        }
+
+        .stats h3 {
+            color: #002654;
+            margin-bottom: 3px;
+            font-size: 0.8em;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4px;
+            margin-top: 3px;
+        }
+
+        .stat-item {
+            padding: 4px;
+            background: #ffffff;
+            border-radius: 3px;
+            border: 1px solid #002654;
+        }
+
+        .stat-value {
+            font-size: 1em;
+            background: linear-gradient(135deg, #002654 0%, #ED2939 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: bold;
+        }
+
+        .stat-label {
+            font-size: 0.65em;
+            color: #666;
+            margin-top: 1px;
+        }
+
+        button.reset {
+            margin-top: 5px;
+            padding: 5px 12px;
+            background: linear-gradient(135deg, #002654 0%, #ED2939 100%);
+            border: none;
+            color: #ffffff;
+            font-size: 0.7em;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+        }
+
+        button.reset:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 38, 84, 0.4);
+        }
+
+        button.reset:active {
+            transform: translateY(0);
+        }
+
+        .share-button {
+            margin-top: 5px;
+            padding: 5px 14px;
+            background: #002654;
+            border: 1px solid #002654;
+            color: #ffffff;
+            font-size: 0.75em;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .share-button:hover {
+            background: #ED2939;
+            border-color: #ED2939;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(237, 41, 57, 0.4);
+        }
+
+        .share-button:active {
+            transform: translateY(0);
+        }
+
+        .share-feedback {
+            display: block;
+            margin-top: 8px;
+            text-align: center;
+            color: #002654;
+            font-size: 0.7em;
+            font-weight: bold;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .share-feedback.show {
+            opacity: 1;
+        }
+
+        button.reset:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 38, 84, 0.4);
+        }
+
+        button.reset:active {
+            transform: translateY(0);
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 3px;
+            padding: 3px;
+            color: #666;
+            font-size: 0.6em;
+        }
+
+        .footer a {
+            color: #002654;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .footer a:hover {
+            color: #ED2939;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="baguettes baguette-left">🥖</div>
+            <div class="baguettes baguette-right">🥖</div>
+            <h1>🇫🇷 FRENCHDLE 🇫🇷</h1>
+            <p class="subtitle">
+                🥐 Le mot français du jour 🗼
+            </p>
+        </header>
+
+        <div class="timer-box" id="timerBox" style="display: none;">
+            <h3>⏰ Prochain mot dans :</h3>
+            <div class="countdown" id="countdown"></div>
+        </div>
+
+        <div class="message" id="message"></div>
+
+        <div class="game-board" id="board"></div>
+
+        <div class="keyboard" id="keyboard"></div>
+
+        <div class="stats" id="stats">
+            <h3>📊 Vos Statistiques 📊</h3>
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <div class="stat-value" id="gamesPlayed">0</div>
+                    <div class="stat-label">Parties jouées</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="winRate">0%</div>
+                    <div class="stat-label">% Victoires</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="currentStreak">0</div>
+                    <div class="stat-label">Série actuelle</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="maxStreak">0</div>
+                    <div class="stat-label">Meilleure série</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            Fait avec ❤️ et 🥖 en France
+        </div>
+    </div>
+
+    <script>
+        const WORDS = [
+            'PARIS', 'OMBRE', 'RUNES', 'SORTS', 'MAGIE', 'PACTE', 'ELIXIR', 'CHAOS', 'LUEUR',
+            'CRANE', 'NUITS', 'LIVRE', 'GANTS', 'PERLE', 'ASTRE', 'DEMON', 'FLAME',
+            'BRUME', 'VOILE', 'TOMBE', 'ESPRIT', 'MONDE', 'AMOUR', 'GLOBE', 'FRANC',
+            'TRÔNE', 'AUTEL', 'RÊVES', 'CALME', 'TEMPS', 'PORTE', 'COEUR', 'FLAMME',
+            'VOEUX', 'PIERRE', 'CERCLE', 'FOUDRE', 'PRISME', 'SABLE', 'VAGUE', 'FORCE',
+            'GARDE', 'MAINS', 'MASQUE', 'PAINS', 'CIEUX', 'DIEUX', 'HYMNE', 'LANCE',
+            'ÉPÉE', 'BATON', 'GRAAL', 'GROTTE', 'ROULE', 'TOURS', 'ONDES', 'Loire',
+            'RHONE', 'SEINE', 'CREME', 'BIÈRE', 'CIDRE', 'SAUCE', 'SALADE', 'REPOS',
+            'JOIE', 'VIVRE', 'BELLE', 'PLUME', 'ENCRE', 'TOILE', 'ROUGE', 'BLEUS',
+            'BLANC', 'DANSE', 'CHANT', 'MUSÉE', 'JARDIN', 'FLEUR', 'VIGNE', 'GRAIN'
+        ];
+
+        const MAX_GUESSES = 6;
+        const WORD_LENGTH = 5;
+
+        let countdownInterval = null;
+
+        // Fonction pour obtenir le mot du jour basé sur la date
+        function getTodaysWord() {
+            const start = new Date('2024-01-01');
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            const diff = Math.floor((today - start) / (1000 * 60 * 60 * 24));
+            return WORDS[diff % WORDS.length].toUpperCase();
+        }
+
+        // Fonction pour obtenir la date d'aujourd'hui comme string
+        function getTodayString() {
+            const today = new Date();
+            return today.toISOString().split('T')[0];
+        }
+
+        // Fonction pour vérifier si le joueur a déjà joué aujourd'hui
+        function hasPlayedToday() {
+            const lastPlayed = localStorage.getItem('frenchdle_lastPlayed');
+            return lastPlayed === getTodayString();
+        }
+
+        // Fonction pour calculer le temps jusqu'à minuit
+        function getTimeUntilMidnight() {
+            const now = new Date();
+            const midnight = new Date();
+            midnight.setHours(24, 0, 0, 0);
+            const diff = midnight - now;
+            
+            const hours = Math.floor(diff / (1000 * 60 * 60));
+            const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+            
+            return { hours, minutes, seconds };
+        }
+
+        // Fonction pour afficher le compte à rebours
+        function updateCountdown() {
+            const time = getTimeUntilMidnight();
+            const countdownEl = document.getElementById('countdown');
+            if (countdownEl) {
+                countdownEl.textContent = `${String(time.hours).padStart(2, '0')}:${String(time.minutes).padStart(2, '0')}:${String(time.seconds).padStart(2, '0')}`;
+            }
+        }
+
+        let targetWord = getTodaysWord();
+        let currentRow = 0;
+        let currentGuess = [];
+        let gameOver = false;
+        let stats = JSON.parse(localStorage.getItem('frenchdle_stats')) || {
+            gamesPlayed: 0,
+            gamesWon: 0,
+            currentStreak: 0,
+            maxStreak: 0
+        };
+
+        function initKeyboard() {
+            const keyboard = document.getElementById('keyboard');
+            const rows = [
+                ['A', 'Z', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P'],
+                ['Q', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', 'M'],
+                ['ENTRER', 'W', 'X', 'C', 'V', 'B', 'N', '⌫']
+            ];
+
+            rows.forEach(row => {
+                const rowDiv = document.createElement('div');
+                rowDiv.className = 'keyboard-row';
+                
+                row.forEach(key => {
+                    const button = document.createElement('button');
+                    button.className = 'key';
+                    if (key === 'ENTRER' || key === '⌫') {
+                        button.className += ' wide';
+                    }
+                    button.textContent = key;
+                    button.dataset.key = key === '⌫' ? 'Backspace' : key === 'ENTRER' ? 'Enter' : key.toLowerCase();
+                    rowDiv.appendChild(button);
+                });
+                
+                keyboard.appendChild(rowDiv);
+            });
+        }
+
+        function initBoard() {
+            const board = document.getElementById('board');
+            board.innerHTML = '';
+            
+            for (let i = 0; i < MAX_GUESSES; i++) {
+                const row = document.createElement('div');
+                row.className = 'row';
+                row.id = `row-${i}`;
+                
+                for (let j = 0; j < WORD_LENGTH; j++) {
+                    const tile = document.createElement('div');
+                    tile.className = 'tile';
+                    tile.id = `tile-${i}-${j}`;
+                    row.appendChild(tile);
+                }
+                
+                board.appendChild(row);
+            }
+        }
+
+        function updateDisplay() {
+            for (let i = 0; i < WORD_LENGTH; i++) {
+                const tile = document.getElementById(`tile-${currentRow}-${i}`);
+                if (i < currentGuess.length) {
+                    tile.textContent = currentGuess[i];
+                    tile.classList.add('filled');
+                } else {
+                    tile.textContent = '';
+                    tile.classList.remove('filled');
+                }
+            }
+        }
+
+        function showMessage(text, type = '') {
+            const message = document.getElementById('message');
+            message.textContent = text;
+            message.className = 'message show ' + type;
+            if (type !== 'locked') {
+                setTimeout(() => message.classList.remove('show'), 3000);
+            }
+        }
+
+        function handleKey(key) {
+            if (gameOver) return;
+            if (hasPlayedToday() && currentRow === 0 && currentGuess.length === 0) return;
+
+            if (key === 'Enter') {
+                if (currentGuess.length === WORD_LENGTH) {
+                    submitGuess();
+                } else {
+                    showMessage('🥖 Mot incomplet - 5 lettres requises');
+                }
+            } else if (key === 'Backspace') {
+                if (currentGuess.length > 0) {
+                    currentGuess.pop();
+                    updateDisplay();
+                }
+            } else if (/^[A-ZÀ-ÿ]$/i.test(key) && currentGuess.length < WORD_LENGTH) {
+                currentGuess.push(key.toUpperCase());
+                updateDisplay();
+            }
+        }
+
+        function submitGuess() {
+            const guess = currentGuess.join('');
+            const letterCount = {};
+            
+            // Compter les lettres dans le mot cible
+            for (let letter of targetWord) {
+                letterCount[letter] = (letterCount[letter] || 0) + 1;
+            }
+
+            const results = new Array(WORD_LENGTH).fill('absent');
+            
+            // Première passe : marquer les lettres correctes
+            for (let i = 0; i < WORD_LENGTH; i++) {
+                if (guess[i] === targetWord[i]) {
+                    results[i] = 'correct';
+                    letterCount[guess[i]]--;
+                }
+            }
+            
+            // Deuxième passe : marquer les lettres présentes
+            for (let i = 0; i < WORD_LENGTH; i++) {
+                if (results[i] !== 'correct' && targetWord.includes(guess[i]) && letterCount[guess[i]] > 0) {
+                    results[i] = 'present';
+                    letterCount[guess[i]]--;
+                }
+            }
+
+            // Animer et révéler les tuiles
+            for (let i = 0; i < WORD_LENGTH; i++) {
+                setTimeout(() => {
+                    const tile = document.getElementById(`tile-${currentRow}-${i}`);
+                    tile.classList.add('reveal', results[i]);
+                    
+                    // Mettre à jour le clavier
+                    const keyElement = document.querySelector(`[data-key="${guess[i].toLowerCase()}"]`);
+                    if (keyElement) {
+                        const currentClass = keyElement.className;
+                        if (!currentClass.includes('correct') || results[i] === 'correct') {
+                            keyElement.classList.remove('absent', 'present', 'correct');
+                            keyElement.classList.add(results[i]);
+                        }
+                    }
+                }, i * 100);
+            }
+
+            setTimeout(() => {
+                if (guess === targetWord) {
+                    gameOver = true;
+                    const messages = [
+                        '🇫🇷 Magnifique ! Vive la France !',
+                        '🥐 Parfait ! Comme un croissant doré !',
+                        '🗼 Excellent ! Tour Eiffel approved !',
+                        '🥖 Bravo ! Vous êtes un vrai Français !',
+                        '🍷 Formidable ! Santé !',
+                        '🧀 Superbe ! Comme un bon fromage !'
+                    ];
+                    showMessage(messages[Math.floor(Math.random() * messages.length)], 'win');
+                    localStorage.setItem('frenchdle_lastPlayed', getTodayString());
+                    updateStats(true);
+                } else if (currentRow === MAX_GUESSES - 1) {
+                    gameOver = true;
+                    showMessage(`🗿 Le mot était : ${targetWord}. Revenez demain !`, 'lose');
+                    localStorage.setItem('frenchdle_lastPlayed', getTodayString());
+                    updateStats(false);
+                } else {
+                    currentRow++;
+                    currentGuess = [];
+                }
+            }, WORD_LENGTH * 100 + 200);
+        }
+
+        function updateStats(won) {
+            stats.gamesPlayed++;
+            if (won) {
+                stats.gamesWon++;
+                stats.currentStreak++;
+                stats.maxStreak = Math.max(stats.maxStreak, stats.currentStreak);
+            } else {
+                stats.currentStreak = 0;
+            }
+            
+            localStorage.setItem('frenchdle_stats', JSON.stringify(stats));
+            
+            // Afficher les stats après un délai
+            setTimeout(() => {
+                displayStats(true); // Afficher le bouton de partage après la fin du jeu
+                document.getElementById('timerBox').style.display = 'block';
+                if (!countdownInterval) {
+                    countdownInterval = setInterval(updateCountdown, 1000);
+                }
+                updateCountdown();
+            }, 1500);
+        }
+
+        function displayStats(showShareButton = false) {
+            const statsDiv = document.getElementById('stats');
+            statsDiv.innerHTML = `
+                <h3>📊 Vos Statistiques 📊</h3>
+                <div class="stats-grid">
+                    <div class="stat-item">
+                        <div class="stat-value">${stats.gamesPlayed}</div>
+                        <div class="stat-label">Jouées</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">${stats.gamesPlayed > 0 ? Math.round((stats.gamesWon / stats.gamesPlayed) * 100) + '%' : '0%'}</div>
+                        <div class="stat-label">% Victoires</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">${stats.currentStreak}</div>
+                        <div class="stat-label">Série actuelle</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">${stats.maxStreak}</div>
+                        <div class="stat-label">Meilleure série</div>
+                    </div>
+                </div>
+                ${showShareButton ? `
+                    <div style="margin-top: 6px;">
+                        <button class="share-button" onclick="shareResults()">
+                            📋 Partager
+                        </button>
+                        <span class="share-feedback" id="shareFeedback"></span>
+                    </div>
+                ` : ''}
+            `;
+            statsDiv.style.display = 'block';
+        }
+
+        function checkIfAlreadyPlayed() {
+            if (hasPlayedToday()) {
+                // Charger l'état de la partie
+                const savedState = JSON.parse(localStorage.getItem('frenchdle_todayState'));
+                if (savedState) {
+                    currentRow = savedState.currentRow;
+                    gameOver = savedState.gameOver;
+                    
+                    // Recréer le plateau
+                    savedState.guesses.forEach((guess, rowIndex) => {
+                        for (let i = 0; i < guess.letters.length; i++) {
+                            const tile = document.getElementById(`tile-${rowIndex}-${i}`);
+                            tile.textContent = guess.letters[i];
+                            tile.classList.add('filled', guess.results[i]);
+                            
+                            // Mettre à jour le clavier
+                            const keyElement = document.querySelector(`[data-key="${guess.letters[i].toLowerCase()}"]`);
+                            if (keyElement) {
+                                keyElement.classList.remove('absent', 'present', 'correct');
+                                keyElement.classList.add(guess.results[i]);
+                            }
+                        }
+                    });
+                    
+                    if (gameOver) {
+                        if (savedState.won) {
+                            showMessage('🇫🇷 Vous avez déjà trouvé le mot aujourd\'hui ! Revenez demain !', 'locked');
+                        } else {
+                            showMessage(`🗿 Le mot était : ${targetWord}. Revenez demain !`, 'locked');
+                        }
+                        displayStats(true); // Afficher avec le bouton de partage
+                        document.getElementById('timerBox').style.display = 'block';
+                        if (!countdownInterval) {
+                            countdownInterval = setInterval(updateCountdown, 1000);
+                        }
+                        updateCountdown();
+                    }
+                }
+            }
+        }
+
+        function saveGameState(won = false) {
+            const state = {
+                currentRow: currentRow,
+                gameOver: gameOver,
+                won: won,
+                guesses: []
+            };
+            
+            for (let i = 0; i <= currentRow; i++) {
+                const rowData = {
+                    letters: [],
+                    results: []
+                };
+                
+                for (let j = 0; j < WORD_LENGTH; j++) {
+                    const tile = document.getElementById(`tile-${i}-${j}`);
+                    rowData.letters.push(tile.textContent);
+                    
+                    if (tile.classList.contains('correct')) rowData.results.push('correct');
+                    else if (tile.classList.contains('present')) rowData.results.push('present');
+                    else if (tile.classList.contains('absent')) rowData.results.push('absent');
+                    else rowData.results.push('');
+                }
+                
+                if (rowData.letters.join('') !== '') {
+                    state.guesses.push(rowData);
+                }
+            }
+            
+            localStorage.setItem('frenchdle_todayState', JSON.stringify(state));
+        }
+
+        function generateShareText() {
+            const savedState = JSON.parse(localStorage.getItem('frenchdle_todayState'));
+            if (!savedState || !savedState.guesses || savedState.guesses.length === 0) {
+                return null;
+            }
+
+            const attempts = savedState.won ? savedState.guesses.length : 'X';
+            let shareText = `FRENCHDLE ${attempts}/6\n\n`;
+
+            savedState.guesses.forEach(guess => {
+                guess.results.forEach(result => {
+                    if (result === 'correct') {
+                        shareText += '🟥'; // Red square for correct position
+                    } else if (result === 'present') {
+                        shareText += '🟦'; // Blue square for wrong position
+                    } else {
+                        shareText += '⬜'; // White/Gray square for absent
+                    }
+                });
+                shareText += '\n';
+            });
+
+            shareText += '\nhttps://www.enterthegrotto.xyz/games/frenchdle';
+            
+            return shareText;
+        }
+
+        async function shareResults() {
+            const shareText = generateShareText();
+            if (!shareText) {
+                showMessage('Aucun résultat à partager !', 'lose');
+                return;
+            }
+
+            // Try Web Share API first (works great on mobile)
+            if (navigator.share) {
+                try {
+                    await navigator.share({
+                        text: shareText
+                    });
+                    
+                    const feedback = document.getElementById('shareFeedback');
+                    if (feedback) {
+                        feedback.textContent = '✓ Partagé !';
+                        feedback.classList.add('show');
+                        setTimeout(() => {
+                            feedback.classList.remove('show');
+                        }, 2000);
+                    }
+                    return;
+                } catch (err) {
+                    // User cancelled or share failed, try clipboard
+                    console.log('Share cancelled or failed, trying clipboard');
+                }
+            }
+
+            // Try Clipboard API (modern browsers)
+            try {
+                await navigator.clipboard.writeText(shareText);
+                
+                const feedback = document.getElementById('shareFeedback');
+                if (feedback) {
+                    feedback.textContent = '✓ Copié !';
+                    feedback.classList.add('show');
+                    setTimeout(() => {
+                        feedback.classList.remove('show');
+                    }, 2000);
+                }
+                return;
+            } catch (err) {
+                console.log('Clipboard API failed, trying fallback');
+            }
+
+            // Fallback method for older browsers
+            const textArea = document.createElement('textarea');
+            textArea.value = shareText;
+            textArea.style.position = 'fixed';
+            textArea.style.top = '0';
+            textArea.style.left = '0';
+            textArea.style.width = '2em';
+            textArea.style.height = '2em';
+            textArea.style.padding = '0';
+            textArea.style.border = 'none';
+            textArea.style.outline = 'none';
+            textArea.style.boxShadow = 'none';
+            textArea.style.background = 'transparent';
+            textArea.setAttribute('readonly', '');
+            textArea.style.zIndex = '-1';
+            
+            document.body.appendChild(textArea);
+            
+            // Select the text
+            if (navigator.userAgent.match(/ipad|ipod|iphone/i)) {
+                // iOS requires different selection method
+                const range = document.createRange();
+                range.selectNodeContents(textArea);
+                const selection = window.getSelection();
+                selection.removeAllRanges();
+                selection.addRange(range);
+                textArea.setSelectionRange(0, 999999);
+            } else {
+                textArea.focus();
+                textArea.select();
+            }
+            
+            try {
+                const successful = document.execCommand('copy');
+                const feedback = document.getElementById('shareFeedback');
+                if (feedback) {
+                    if (successful) {
+                        feedback.textContent = '✓ Copié !';
+                        feedback.classList.add('show');
+                        setTimeout(() => {
+                            feedback.classList.remove('show');
+                        }, 2000);
+                    } else {
+                        feedback.textContent = '❌ Erreur';
+                        feedback.classList.add('show');
+                        setTimeout(() => {
+                            feedback.classList.remove('show');
+                        }, 2000);
+                    }
+                }
+            } catch (err2) {
+                showMessage('Impossible de copier. Veuillez réessayer.', 'lose');
+            }
+            
+            document.body.removeChild(textArea);
+        }
+
+        // Event listeners
+        document.addEventListener('DOMContentLoaded', () => {
+            initBoard();
+            initKeyboard();
+            displayStats(false); // Afficher les stats sans bouton de partage au départ
+            checkIfAlreadyPlayed();
+            
+            document.querySelectorAll('.key').forEach(key => {
+                key.addEventListener('click', () => {
+                    handleKey(key.dataset.key);
+                });
+            });
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === 'Backspace') {
+                handleKey(e.key);
+            } else if (/^[a-zA-ZÀ-ÿ]$/.test(e.key)) {
+                handleKey(e.key);
+            }
+        });
+
+        // Sauvegarder l'état après chaque tentative
+        const originalSubmitGuess = submitGuess;
+        submitGuess = function() {
+            originalSubmitGuess();
+            setTimeout(() => {
+                if (gameOver) {
+                    saveGameState(currentGuess.join('') === targetWord);
+                } else {
+                    saveGameState(false);
+                }
+            }, WORD_LENGTH * 100 + 300);
+        };
+
+        // Debug
+        console.log('Mot du jour:', targetWord);
+        console.log('Date:', getTodayString());
+    </script>
+</body>
+</html>
